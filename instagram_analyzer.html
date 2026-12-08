@@ -49,9 +49,9 @@
     }
     .upload-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 1.5rem;
-      max-width: 860px;
+      max-width: 1050px;
       margin: 0 auto 2rem;
     }
     .upload-box {
@@ -98,9 +98,9 @@
     #compareBtn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
     .stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 1rem;
-      max-width: 860px;
+      max-width: 1050px;
       margin: 0 auto 2rem;
     }
     .stat-card {
@@ -114,13 +114,15 @@
     .stat-card.mutual { border-color: var(--green); }
     .stat-card.not-following { border-color: var(--yellow); }
     .stat-card.not-followed { border-color: var(--red); }
+    .stat-card.sent-request { border-color: var(--accent3); }
     .stat-card .count { font-size: 2.6rem; font-weight: 800; }
     .stat-card.mutual .count { color: var(--green); }
     .stat-card.not-following .count { color: var(--yellow); }
     .stat-card.not-followed .count { color: var(--red); }
+    .stat-card.sent-request .count { color: var(--accent3); }
     .stat-card .label { font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; line-height: 1.4; }
     .results {
-      max-width: 860px;
+      max-width: 1050px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -143,6 +145,7 @@
     .mutual .stripe { background: var(--green); }
     .not-following .stripe { background: var(--yellow); }
     .not-followed .stripe { background: var(--red); }
+    .sent-request .stripe { background: var(--accent3); }
     .section-header h2 { font-size: 0.92rem; flex: 1; }
     .section-header .badge {
       background: var(--surface2);
@@ -261,6 +264,13 @@
     <input type="file" id="fileFollowing" accept=".json,application/json"/>
     <div class="status" id="statusFollowing">Nessun file caricato</div>
   </div>
+  <div class="upload-box" id="box-requests">
+    <h3>📨 pending_follow_requests.json</h3>
+    <p>Richieste di follow <b>inviate e ancora in sospeso</b><br/><em>(dal download dati Instagram, se presente)</em></p>
+    <label class="file-btn" for="fileRequests">Scegli file</label>
+    <input type="file" id="fileRequests" accept=".json,application/json"/>
+    <div class="status" id="statusRequests">Facoltativo · nessun file caricato</div>
+  </div>
 </div>
 
 <div class="compare-btn-wrap">
@@ -281,6 +291,10 @@
   <div class="stat-card not-followed">
     <div class="count" id="countNotFollowed">0</div>
     <div class="label">💔 Tu li segui<br/>ma non ti seguono</div>
+  </div>
+  <div class="stat-card sent-request">
+    <div class="count" id="countSentRequest">0</div>
+    <div class="label">📨 Richieste inviate<br/>ancora in sospeso</div>
   </div>
 </div>
 
@@ -325,11 +339,24 @@
     </div>
   </div>
 
+  <div class="result-section sent-request" id="sec-sent-request">
+    <div class="section-header" onclick="toggleSection('sent-request')">
+      <div class="stripe"></div>
+      <h2>📨 Richieste di follow inviate</h2>
+      <span class="badge" id="badge-sent-request">0</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body" id="body-sent-request">
+      <input class="search-box" type="text" placeholder="🔍 Cerca username..." oninput="filterList('sent-request', this.value)"/>
+      <div class="person-list" id="list-sent-request"></div>
+    </div>
+  </div>
+
 </div>
 
 <script>
-  let dataFollowers = null, dataFollowing = null;
-  let allData = { mutual: [], 'not-following': [], 'not-followed': [] };
+  let dataFollowers = null, dataFollowing = null, dataSentRequests = [];
+  let allData = { mutual: [], 'not-following': [], 'not-followed': [], 'sent-request': [] };
 
   // Parse followers_1.json: array di {title, string_list_data: [{href, value, timestamp}]}
   function parseFollowers(text) {
@@ -355,6 +382,36 @@
     });
   }
 
+  function parseSentRequests(text) {
+    const raw = JSON.parse(text);
+    const possibleKeys = [
+      'relationships_follow_requests_sent',
+      'relationships_pending_follow_requests',
+      'relationships_permanent_link_requests_sent',
+      'pending_follow_requests',
+      'follow_requests_sent'
+    ];
+    let arr = Array.isArray(raw) ? raw : null;
+    if (!arr) {
+      for (const key of possibleKeys) {
+        if (Array.isArray(raw[key])) {
+          arr = raw[key];
+          break;
+        }
+      }
+    }
+    if (!arr) throw new Error('File richieste: struttura non riconosciuta');
+
+    return arr.map(item => {
+      const s = item.string_list_data && item.string_list_data[0];
+      if (!s) throw new Error('Struttura richieste inviate non valida');
+      const href = s.href || item.href || '';
+      const username = item.title || s.value || extractUsername(href);
+      if (!username) throw new Error('Username richiesta non valido');
+      return { username, href: href || 'https://www.instagram.com/' + username };
+    });
+  }
+
   function extractUsername(href) {
     return href.replace(/.*instagram\.com\/_u\//, '').replace(/.*instagram\.com\//, '').replace(/\/$/, '');
   }
@@ -371,15 +428,25 @@
           dataFollowers = parseFollowers(e.target.result);
           setStatus('Followers', dataFollowers.length + ' account caricati ✓', 'ok');
           document.getElementById('box-followers').classList.add('loaded');
-        } else {
+        } else if (which === 'following') {
           dataFollowing = parseFollowing(e.target.result);
           setStatus('Following', dataFollowing.length + ' account caricati ✓', 'ok');
           document.getElementById('box-following').classList.add('loaded');
+        } else {
+          dataSentRequests = parseSentRequests(e.target.result);
+          setStatus('Requests', dataSentRequests.length + ' richieste inviate ✓', 'ok');
+          document.getElementById('box-requests').classList.add('loaded');
         }
         checkReady();
       } catch(err) {
-        setStatus(which === 'followers' ? 'Followers' : 'Following', '⚠ ' + err.message, 'err');
-        if (which === 'followers') dataFollowers = null; else dataFollowing = null;
+        setStatus(
+          which === 'followers' ? 'Followers' : (which === 'following' ? 'Following' : 'Requests'),
+          '⚠ ' + err.message,
+          'err'
+        );
+        if (which === 'followers') dataFollowers = null;
+        else if (which === 'following') dataFollowing = null;
+        else dataSentRequests = [];
         checkReady();
       }
     };
@@ -398,6 +465,7 @@
 
   document.getElementById('fileFollowers').onchange = e => { if(e.target.files[0]) loadFile(e.target.files[0], 'followers'); };
   document.getElementById('fileFollowing').onchange = e => { if(e.target.files[0]) loadFile(e.target.files[0], 'following'); };
+  document.getElementById('fileRequests').onchange = e => { if(e.target.files[0]) loadFile(e.target.files[0], 'requests'); };
 
   document.getElementById('compareBtn').onclick = () => {
     document.getElementById('errorMsg').style.display = 'none';
@@ -419,15 +487,27 @@
         if (!followingMap.has(key)) notFollowing.push(p);
       }
 
-      allData = { mutual, 'not-following': notFollowing, 'not-followed': notFollowed };
+      const sentRequestMap = new Map(
+        dataSentRequests.map(p => [normalizeUser(p), p])
+      );
+      const sentRequests = Array.from(sentRequestMap.values());
+
+      allData = {
+        mutual,
+        'not-following': notFollowing,
+        'not-followed': notFollowed,
+        'sent-request': sentRequests
+      };
 
       document.getElementById('countMutual').textContent = mutual.length;
       document.getElementById('countNotFollowing').textContent = notFollowing.length;
       document.getElementById('countNotFollowed').textContent = notFollowed.length;
+      document.getElementById('countSentRequest').textContent = sentRequests.length;
 
       renderList('mutual', mutual);
       renderList('not-following', notFollowing);
       renderList('not-followed', notFollowed);
+      renderList('sent-request', sentRequests);
 
       document.getElementById('statsSection').style.display = 'grid';
       document.getElementById('resultsSection').style.display = 'flex';
