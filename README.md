@@ -6,7 +6,7 @@ A simple utility for comparing two Instagram data exports and sorting accounts i
 
 - Reads the exported follower JSON file
 - Reads the exported following JSON file
-- Reads the exported pending follow requests JSON file, when available
+- Reads the exported pending follow requests JSON file, including the `label_values` and `string_list_data` formats, when available
 - Compares them and groups accounts into:
   - mutual followers
   - people you follow but who do not follow you back

@@ -404,9 +404,14 @@
 
     return arr.map(item => {
       const s = item.string_list_data && item.string_list_data[0];
-      if (!s) throw new Error('Struttura richieste inviate non valida');
-      const href = s.href || item.href || '';
-      const username = item.title || s.value || extractUsername(href);
+      const labels = Array.isArray(item.label_values)
+        ? Object.fromEntries(item.label_values.map(entry => [
+            String(entry.label || '').toLowerCase(),
+            entry.value || ''
+          ]))
+        : {};
+      const href = (s && s.href) || item.href || labels.url || '';
+      const username = item.title || item.username || (s && s.value) || labels.username || extractUsername(href);
       if (!username) throw new Error('Username richiesta non valido');
       return { username, href: href || 'https://www.instagram.com/' + username };
     });
