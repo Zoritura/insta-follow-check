@@ -358,28 +358,35 @@
   let dataFollowers = null, dataFollowing = null, dataSentRequests = [];
   let allData = { mutual: [], 'not-following': [], 'not-followed': [], 'sent-request': [] };
 
-  // Parse followers_1.json: array di {title, string_list_data: [{href, value, timestamp}]}
-  function parseFollowers(text) {
-    const raw = JSON.parse(text);
-    if (!Array.isArray(raw)) throw new Error('followers_1.json: deve essere un array');
-    return raw.map(item => {
-      const s = item.string_list_data && item.string_list_data[0];
-      if (!s || !s.href) throw new Error('Struttura followers non valida');
-      return { username: s.value || extractUsername(s.href), href: s.href };
-    });
+  function parseAccount(item, kind) {
+    const s = item.string_list_data && item.string_list_data[0];
+    const labels = Array.isArray(item.label_values)
+      ? Object.fromEntries(item.label_values.map(entry => [
+          String(entry.label || '').toLowerCase(),
+          entry.value || ''
+        ]))
+      : {};
+    const href = (s && s.href) || item.href || labels.url || '';
+    const username = item.title || item.username || (s && s.value) || labels.username || extractUsername(href);
+    if (!username) throw new Error('Struttura ' + kind + ' non valida: username mancante');
+    return {
+      username: String(username).replace(/^@/, '').trim(),
+      href: 'https://www.instagram.com/' + encodeURIComponent(String(username).replace(/^@/, '').trim())
+    };
   }
 
-  // Parse following.json: {relationships_following: [{title, string_list_data: [{href, timestamp}]}]}
+  function parseFollowers(text) {
+    const raw = JSON.parse(text);
+    const arr = Array.isArray(raw) ? raw : (raw.relationships_followers || raw.followers);
+    if (!Array.isArray(arr)) throw new Error('followers_1.json: struttura non riconosciuta');
+    return arr.map(item => parseAccount(item, 'followers'));
+  }
+
   function parseFollowing(text) {
     const raw = JSON.parse(text);
-    const arr = Array.isArray(raw) ? raw : (raw.relationships_following || null);
-    if (!arr) throw new Error('following.json: struttura non riconosciuta');
-    return arr.map(item => {
-      const s = item.string_list_data && item.string_list_data[0];
-      if (!s || !s.href) throw new Error('Struttura following non valida');
-      const username = item.title || extractUsername(s.href);
-      return { username, href: 'https://www.instagram.com/' + username };
-    });
+    const arr = Array.isArray(raw) ? raw : raw.relationships_following;
+    if (!Array.isArray(arr)) throw new Error('following.json: struttura non riconosciuta');
+    return arr.map(item => parseAccount(item, 'following'));
   }
 
   function parseSentRequests(text) {
@@ -402,27 +409,22 @@
     }
     if (!arr) throw new Error('File richieste: struttura non riconosciuta');
 
-    return arr.map(item => {
-      const s = item.string_list_data && item.string_list_data[0];
-      const labels = Array.isArray(item.label_values)
-        ? Object.fromEntries(item.label_values.map(entry => [
-            String(entry.label || '').toLowerCase(),
-            entry.value || ''
-          ]))
-        : {};
-      const href = (s && s.href) || item.href || labels.url || '';
-      const username = item.title || item.username || (s && s.value) || labels.username || extractUsername(href);
-      if (!username) throw new Error('Username richiesta non valido');
-      return { username, href: href || 'https://www.instagram.com/' + username };
-    });
+    return arr.map(item => parseAccount(item, 'richieste inviate'));
   }
 
   function extractUsername(href) {
-    return href.replace(/.*instagram\.com\/_u\//, '').replace(/.*instagram\.com\//, '').replace(/\/$/, '');
+    if (!href) return '';
+    try {
+      const path = new URL(href, 'https://www.instagram.com').pathname.split('/').filter(Boolean);
+      if (path[0] === '_u') path.shift();
+      return decodeURIComponent(path[0] || '').replace(/^@/, '');
+    } catch {
+      return String(href).replace(/.*instagram\.com\/(?:_u\/)?/, '').split(/[/?#]/)[0].replace(/^@/, '');
+    }
   }
 
   function normalizeUser(p) {
-    return p.username.toLowerCase().trim();
+    return String(p.username).replace(/^@/, '').trim().toLowerCase();
   }
 
   function loadFile(file, which) {
