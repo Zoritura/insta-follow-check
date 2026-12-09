@@ -6,275 +6,312 @@
   <title>Instagram — Confronto Follower/Following</title>
   <style>
     :root {
-      --bg: #f4f1eb;
+      --bg: #f5f7fb;
       --surface: #ffffff;
-      --surface2: #f7f5f2;
-      --border: #d8d2c8;
-      --accent: #2f4350;
-      --accent2: #586d7b;
-      --accent3: #7d6858;
-      --green: #2d7d4a;
-      --yellow: #a8711d;
-      --red: #a54848;
-      --text: #1f2427;
-      --muted: #5f666d;
-      --radius: 12px;
+      --surface-2: #f8fafc;
+      --border: #e5e9f0;
+      --border-strong: #d6dde8;
+      --text: #172033;
+      --muted: #6f7a90;
+      --primary: #625df5;
+      --primary-dark: #504bd8;
+      --green: #178c64;
+      --yellow: #bc7b1c;
+      --red: #d24d64;
+      --violet: #8b67c7;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow: 0 10px 35px rgba(31, 42, 68, 0.07);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background: var(--bg);
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(98, 93, 245, 0.07), transparent 24rem),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 2rem 1.5rem;
+      padding: 32px 24px 64px;
     }
-    .logo {
+    .app-shell { max-width: 1120px; margin: 0 auto; }
+    .topbar {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 0.7rem;
-      margin-bottom: 0.4rem;
+      justify-content: space-between;
+      margin-bottom: 28px;
     }
-    .logo svg { width: 36px; height: 36px; }
-    h1 {
-      font-size: 1.8rem;
-      color: var(--text);
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      display: grid; place-items: center;
+      color: white;
+      background: linear-gradient(135deg, #746cf3 0%, #a54ed6 55%, #ef5b8b 100%);
+      box-shadow: 0 8px 18px rgba(117, 83, 213, 0.22);
+    }
+    .brand-mark svg { width: 24px; height: 24px; }
+    h1 { font-size: 22px; letter-spacing: -0.02em; }
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.82);
+      color: var(--muted);
+      font-size: 12px;
       font-weight: 700;
     }
-    .subtitle {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-bottom: 2.5rem;
+    .privacy-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(23,140,100,.10); }
+    .hero {
+      margin-bottom: 18px;
+      padding: 26px 28px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow);
     }
+    .hero h2 { font-size: 28px; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 14px; line-height: 1.6; }
     .upload-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 1.5rem;
-      max-width: 1050px;
-      margin: 0 auto 2rem;
+      gap: 14px;
+      margin-bottom: 18px;
     }
     .upload-box {
+      min-height: 220px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.8rem 1.5rem;
-      text-align: center;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.02);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      text-align: left;
+      transition: 180ms ease;
+      box-shadow: 0 4px 18px rgba(31,42,68,.035);
     }
-    .upload-box.loaded { border-color: var(--green); border-style: solid; }
-    .upload-box h3 { margin-bottom: 0.4rem; font-size: 0.95rem; }
-    .upload-box p { font-size: 0.78rem; color: var(--muted); margin-bottom: 1rem; }
+    .upload-box:hover, .upload-box.dragging { border-color: var(--primary); background: #fbfbff; transform: translateY(-2px); }
+    .upload-box.loaded { border-style: solid; border-color: rgba(23, 140, 100, 0.48); background: #fbfffd; }
+    .upload-number {
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      display: grid; place-items: center;
+      background: #efefff;
+      color: var(--primary);
+      font-size: 12px; font-weight: 800;
+      margin-bottom: 18px;
+    }
+    .upload-box h3 { font-size: 15px; margin-bottom: 7px; }
+    .upload-box p { min-height: 42px; font-size: 12px; line-height: 1.55; color: var(--muted); margin-bottom: 16px; }
     .file-btn {
-      display: inline-block;
-      background: var(--accent);
-      color: #ffffff;
-      padding: 0.55rem 1.4rem;
-      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      width: 100%;
+      height: 42px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
       cursor: pointer;
-      font-size: 0.85rem;
-      transition: opacity 0.2s, background 0.2s;
+      font-size: 13px;
+      font-weight: 800;
+      transition: 160ms ease;
     }
-    .file-btn:hover { background: var(--accent2); }
+    .file-btn:hover { border-color: var(--primary); color: var(--primary-dark); background: #f7f7ff; }
     input[type=file] { display: none; }
-    .status { font-size: 0.78rem; margin-top: 0.7rem; color: var(--muted); min-height: 1.1rem; }
+    .status { font-size: 11px; margin-top: 10px; color: var(--muted); min-height: 16px; }
     .status.ok { color: var(--green); }
     .status.err { color: var(--red); }
-    .compare-btn-wrap { text-align: center; margin-bottom: 2.5rem; }
+    .compare-btn-wrap { margin-bottom: 24px; }
     #compareBtn {
-      background: var(--accent);
+      width: 100%;
+      height: 52px;
+      background: var(--primary);
       color: white;
       border: none;
-      padding: 0.9rem 3rem;
-      border-radius: 10px;
-      font-size: 1.05rem;
+      border-radius: 14px;
+      font-size: 14px;
       cursor: pointer;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      transition: opacity 0.2s, transform 0.1s, background 0.2s;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(98,93,245,.18);
+      transition: 180ms ease;
     }
-    #compareBtn:hover { background: var(--accent2); transform: translateY(-1px); }
-    #compareBtn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+    #compareBtn:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
+    #compareBtn:disabled { background: #cbd1dc; box-shadow: none; cursor: not-allowed; }
     .stats {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 1rem;
-      max-width: 1050px;
-      margin: 0 auto 2rem;
+      gap: 12px;
+      margin-bottom: 18px;
     }
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.2rem 1rem;
-      text-align: center;
-      border-top: 3px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: 0 4px 18px rgba(31,42,68,.035);
     }
-    .stat-card.mutual { border-color: var(--green); }
-    .stat-card.not-following { border-color: var(--yellow); }
-    .stat-card.not-followed { border-color: var(--red); }
-    .stat-card.sent-request { border-color: var(--accent3); }
-    .stat-card .count { font-size: 2.6rem; font-weight: 800; }
+    .stat-card .count { font-size: 32px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
     .stat-card.mutual .count { color: var(--green); }
     .stat-card.not-following .count { color: var(--yellow); }
     .stat-card.not-followed .count { color: var(--red); }
-    .stat-card.sent-request .count { color: var(--accent3); }
-    .stat-card .label { font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; line-height: 1.4; }
-    .results {
-      max-width: 1050px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 1.4rem;
-    }
-    .result-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .stat-card.sent-request .count { color: var(--violet); }
+    .stat-card .label { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.35; }
+    .results { display: flex; flex-direction: column; gap: 12px; }
+    .result-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 4px 18px rgba(31,42,68,.03); }
     .section-header {
-      padding: 0.9rem 1.4rem;
+      min-height: 66px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
-      gap: 0.7rem;
+      gap: 12px;
       cursor: pointer;
       user-select: none;
     }
-    .section-header .stripe {
-      width: 4px; height: 22px;
-      border-radius: 3px;
-      flex-shrink: 0;
+    .section-header:hover { background: var(--surface-2); }
+    .section-icon {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 900;
     }
-    .mutual .stripe { background: var(--green); }
-    .not-following .stripe { background: var(--yellow); }
-    .not-followed .stripe { background: var(--red); }
-    .sent-request .stripe { background: var(--accent3); }
-    .section-header h2 { font-size: 0.92rem; flex: 1; }
+    .mutual .section-icon { background: rgba(23,140,100,.10); color: var(--green); }
+    .not-following .section-icon { background: rgba(188,123,28,.10); color: var(--yellow); }
+    .not-followed .section-icon { background: rgba(210,77,100,.10); color: var(--red); }
+    .sent-request .section-icon { background: rgba(139,103,199,.10); color: var(--violet); }
+    .section-header h2 { font-size: 14px; flex: 1; }
     .section-header .badge {
-      background: var(--surface2);
-      padding: 0.18rem 0.65rem;
-      border-radius: 20px;
-      font-size: 0.72rem;
+      min-width: 36px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 11px;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 800;
+      text-align: center;
     }
-    .chevron { color: var(--muted); font-size: 0.7rem; transition: transform 0.2s; }
+    .chevron { color: var(--muted); font-size: 10px; transition: transform 180ms; }
     .collapsed .chevron { transform: rotate(-90deg); }
-    .section-body { padding: 1rem 1.4rem 1.2rem; border-top: 1px solid var(--border); }
+    .section-body { padding: 14px 16px 16px; border-top: 1px solid var(--border); }
     .section-body.hidden { display: none; }
     .search-box {
       width: 100%;
-      background: var(--surface2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       color: var(--text);
-      padding: 0.5rem 1rem;
-      font-size: 0.82rem;
-      margin-bottom: 0.9rem;
+      height: 42px;
+      padding: 0 14px;
+      font-size: 12px;
+      margin-bottom: 12px;
       outline: none;
-      transition: border-color 0.2s;
     }
-    .search-box:focus { border-color: var(--accent); }
+    .search-box:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(98,93,245,.08); }
     .person-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 0.5rem;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
       max-height: 340px;
       overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
     }
     .person-card {
-      background: var(--surface2);
-      border-radius: 8px;
-      padding: 0.55rem 0.75rem;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 9px;
       text-decoration: none;
       color: var(--text);
-      transition: background 0.15s;
       border: 1px solid transparent;
       min-width: 0;
+      transition: 150ms ease;
     }
-    .person-card:hover { border-color: var(--border); background: #f0eee9; }
+    .person-card:hover { border-color: var(--border-strong); background: white; transform: translateY(-1px); box-shadow: 0 5px 14px rgba(31,42,68,.06); }
     .ig-avatar {
-      width: 30px; height: 30px;
+      width: 34px; height: 34px;
       border-radius: 50%;
-      background: #5f7d8f;
+      background: linear-gradient(135deg, #7771ef, #c26bc6);
       display: flex; align-items: center; justify-content: center;
-      font-size: 0.72rem; font-weight: 700; color: white;
+      font-size: 10px; font-weight: 800; color: white;
       flex-shrink: 0;
     }
-    .person-name {
-      font-size: 0.78rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-    }
-    .ig-icon { font-size: 0.7rem; color: var(--muted); flex-shrink: 0; }
-    .empty { color: var(--muted); font-size: 0.82rem; padding: 0.8rem 0; text-align: center; }
+    .person-name { font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .ig-icon { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .empty { color: var(--muted); font-size: 12px; padding: 20px 0; text-align: center; grid-column: 1 / -1; }
     #errorMsg {
-      background: #f7efef;
-      border: 1px solid var(--red);
+      background: #fff7f8;
+      border: 1px solid rgba(210,77,100,.25);
       color: var(--red);
-      border-radius: 8px;
-      padding: 0.7rem 1.2rem;
-      max-width: 860px;
-      margin: 0 auto 1.2rem;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
       display: none;
-      font-size: 0.82rem;
+      font-size: 12px;
     }
-    @media (max-width: 580px) {
+    @media (max-width: 760px) {
+      body { padding: 20px 14px 40px; }
+      .topbar { align-items: flex-start; }
+      .privacy-pill { display: none; }
+      .hero { padding: 22px; }
+      .hero h2 { font-size: 23px; }
       .upload-grid, .stats { grid-template-columns: 1fr; }
-      body { padding: 1rem; }
+      .upload-box { min-height: 0; }
+      .person-list { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-<div class="logo">
-  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="ig" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" style="stop-color:#f9ce34"/>
-        <stop offset="40%" style="stop-color:#ee2a7b"/>
-        <stop offset="100%" style="stop-color:#6228d7"/>
-      </linearGradient>
-    </defs>
-    <rect width="100" height="100" rx="22" fill="url(#ig)"/>
-    <rect x="20" y="20" width="60" height="60" rx="14" fill="none" stroke="white" stroke-width="7"/>
-    <circle cx="50" cy="50" r="14" fill="none" stroke="white" stroke-width="7"/>
-    <circle cx="72" cy="28" r="5" fill="white"/>
-  </svg>
-  <h1>IG Follower Analyzer</h1>
-</div>
-<p class="subtitle">100% offline · file dal download dati Instagram · nessun dato inviato</p>
+<main class="app-shell">
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+    </div>
+    <h1>Follower Analyzer</h1>
+  </div>
+  <div class="privacy-pill"><span class="privacy-dot"></span> Analisi locale</div>
+</header>
+
+<section class="hero">
+  <h2>Confronta i tuoi dati Instagram</h2>
+  <p>Carica i file esportati da Instagram e scopri le relazioni tra i tuoi account.</p>
+</section>
 
 <div class="upload-grid">
   <div class="upload-box" id="box-followers">
-    <h3>📥 followers_1.json</h3>
-    <p>File <b>chi ti segue</b> — dal download dati Instagram<br/><em>(Impostazioni → Il tuo account → Scarica dati)</em></p>
-    <label class="file-btn" for="fileFollowers">Scegli file</label>
+    <div class="upload-number">01</div>
+    <h3>followers_1.json</h3>
+    <p>Account che ti seguono</p>
+    <label class="file-btn" for="fileFollowers">Seleziona file</label>
     <input type="file" id="fileFollowers" accept=".json,application/json"/>
     <div class="status" id="statusFollowers">Nessun file caricato</div>
   </div>
   <div class="upload-box" id="box-following">
-    <h3>📤 following.json</h3>
-    <p>File <b>chi segui</b> — dal download dati Instagram<br/><em>(stessa cartella del file followers)</em></p>
-    <label class="file-btn" for="fileFollowing">Scegli file</label>
+    <div class="upload-number">02</div>
+    <h3>following.json</h3>
+    <p>Account che segui</p>
+    <label class="file-btn" for="fileFollowing">Seleziona file</label>
     <input type="file" id="fileFollowing" accept=".json,application/json"/>
     <div class="status" id="statusFollowing">Nessun file caricato</div>
   </div>
   <div class="upload-box" id="box-requests">
-    <h3>📨 pending_follow_requests.json</h3>
-    <p>Richieste di follow <b>inviate e ancora in sospeso</b><br/><em>(dal download dati Instagram, se presente)</em></p>
-    <label class="file-btn" for="fileRequests">Scegli file</label>
+    <div class="upload-number">03</div>
+    <h3>pending_follow_requests.json</h3>
+    <p>Richieste inviate ancora in sospeso</p>
+    <label class="file-btn" for="fileRequests">Seleziona file (opzionale)</label>
     <input type="file" id="fileRequests" accept=".json,application/json"/>
     <div class="status" id="statusRequests">Facoltativo · nessun file caricato</div>
   </div>
 </div>
 
 <div class="compare-btn-wrap">
-  <button id="compareBtn" disabled>🔍 Analizza</button>
+  <button id="compareBtn" disabled>Analizza i dati</button>
 </div>
 
 <div id="errorMsg"></div>
@@ -282,19 +319,19 @@
 <div class="stats" id="statsSection" style="display:none;">
   <div class="stat-card mutual">
     <div class="count" id="countMutual">0</div>
-    <div class="label">✅ Vi seguite<br/>a vicenda</div>
+    <div class="label">Vi seguite<br/>a vicenda</div>
   </div>
   <div class="stat-card not-following">
     <div class="count" id="countNotFollowing">0</div>
-    <div class="label">👀 Ti seguono<br/>ma tu non li segui</div>
+    <div class="label">Ti seguono<br/>ma tu non li segui</div>
   </div>
   <div class="stat-card not-followed">
     <div class="count" id="countNotFollowed">0</div>
-    <div class="label">💔 Tu li segui<br/>ma non ti seguono</div>
+    <div class="label">Tu li segui<br/>ma non ti seguono</div>
   </div>
   <div class="stat-card sent-request">
     <div class="count" id="countSentRequest">0</div>
-    <div class="label">📨 Richieste inviate<br/>ancora in sospeso</div>
+    <div class="label">Richieste inviate<br/>ancora in sospeso</div>
   </div>
 </div>
 
@@ -302,54 +339,55 @@
 
   <div class="result-section mutual" id="sec-mutual">
     <div class="section-header" onclick="toggleSection('mutual')">
-      <div class="stripe"></div>
-      <h2>✅ Vi seguite a vicenda</h2>
+      <div class="section-icon">↔</div>
+      <h2>Vi seguite a vicenda</h2>
       <span class="badge" id="badge-mutual">0</span>
       <span class="chevron">▼</span>
     </div>
     <div class="section-body" id="body-mutual">
-      <input class="search-box" type="text" placeholder="🔍 Cerca username..." oninput="filterList('mutual', this.value)"/>
+      <input class="search-box" type="text" placeholder="Cerca username..." oninput="filterList('mutual', this.value)"/>
       <div class="person-list" id="list-mutual"></div>
     </div>
   </div>
 
   <div class="result-section not-following" id="sec-not-following">
     <div class="section-header" onclick="toggleSection('not-following')">
-      <div class="stripe"></div>
-      <h2>👀 Ti seguono — ma tu non li segui</h2>
+      <div class="section-icon">→</div>
+      <h2>Ti seguono, ma tu non li segui</h2>
       <span class="badge" id="badge-not-following">0</span>
       <span class="chevron">▼</span>
     </div>
     <div class="section-body" id="body-not-following">
-      <input class="search-box" type="text" placeholder="🔍 Cerca username..." oninput="filterList('not-following', this.value)"/>
+      <input class="search-box" type="text" placeholder="Cerca username..." oninput="filterList('not-following', this.value)"/>
       <div class="person-list" id="list-not-following"></div>
     </div>
   </div>
 
   <div class="result-section not-followed" id="sec-not-followed">
     <div class="section-header" onclick="toggleSection('not-followed')">
-      <div class="stripe"></div>
-      <h2>💔 Tu li segui — ma non ti seguono</h2>
+      <div class="section-icon">←</div>
+      <h2>Tu li segui, ma non ti seguono</h2>
       <span class="badge" id="badge-not-followed">0</span>
       <span class="chevron">▼</span>
     </div>
     <div class="section-body" id="body-not-followed">
-      <input class="search-box" type="text" placeholder="🔍 Cerca username..." oninput="filterList('not-followed', this.value)"/>
+      <input class="search-box" type="text" placeholder="Cerca username..." oninput="filterList('not-followed', this.value)"/>
       <div class="person-list" id="list-not-followed"></div>
     </div>
   </div>
 
   <div class="result-section sent-request" id="sec-sent-request">
     <div class="section-header" onclick="toggleSection('sent-request')">
-      <div class="stripe"></div>
-      <h2>📨 Richieste di follow inviate</h2>
+      <div class="section-icon">•</div>
+      <h2>Richieste di follow inviate</h2>
       <span class="badge" id="badge-sent-request">0</span>
       <span class="chevron">▼</span>
     </div>
     <div class="section-body" id="body-sent-request">
-      <input class="search-box" type="text" placeholder="🔍 Cerca username..." oninput="filterList('sent-request', this.value)"/>
+      <input class="search-box" type="text" placeholder="Cerca username..." oninput="filterList('sent-request', this.value)"/>
       <div class="person-list" id="list-sent-request"></div>
     </div>
+    </main>
   </div>
 
 </div>
@@ -473,6 +511,24 @@
   document.getElementById('fileFollowers').onchange = e => { if(e.target.files[0]) loadFile(e.target.files[0], 'followers'); };
   document.getElementById('fileFollowing').onchange = e => { if(e.target.files[0]) loadFile(e.target.files[0], 'following'); };
   document.getElementById('fileRequests').onchange = e => { if(e.target.files[0]) loadFile(e.target.files[0], 'requests'); };
+
+  [['box-followers', 'followers'], ['box-following', 'following'], ['box-requests', 'requests']].forEach(([boxId, which]) => {
+    const box = document.getElementById(boxId);
+    ['dragenter', 'dragover'].forEach(eventName => {
+      box.addEventListener(eventName, event => {
+        event.preventDefault();
+        box.classList.add('dragging');
+      });
+    });
+    ['dragleave', 'drop'].forEach(eventName => {
+      box.addEventListener(eventName, () => box.classList.remove('dragging'));
+    });
+    box.addEventListener('drop', event => {
+      event.preventDefault();
+      const file = event.dataTransfer.files[0];
+      if (file) loadFile(file, which);
+    });
+  });
 
   document.getElementById('compareBtn').onclick = () => {
     document.getElementById('errorMsg').style.display = 'none';
