@@ -1,4 +1,4 @@
-# Instagram Checker
+# Instagram Checker - works
 
 A simple utility for comparing two Instagram data exports and sorting accounts into a few easy categories.
 
